@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   BURST_MS,
   COCKPIT_FX_MS,
+  FIRST_SPAWN_DELAY_MS,
   LASER_MS,
   MAX_SHIELDS,
   advanceHazards,
@@ -189,10 +190,16 @@ export function useGame() {
       }
     }
 
-    spawn()
     const config = getSectorConfig(sectorRef.current)
-    const id = window.setInterval(spawn, config.spawnIntervalMs)
-    return () => window.clearInterval(id)
+    let intervalId = 0
+    const timeoutId = window.setTimeout(() => {
+      spawn()
+      intervalId = window.setInterval(spawn, config.spawnIntervalMs)
+    }, FIRST_SPAWN_DELAY_MS)
+    return () => {
+      window.clearTimeout(timeoutId)
+      window.clearInterval(intervalId)
+    }
   }, [playing, sector])
 
   const startGame = useCallback(() => {

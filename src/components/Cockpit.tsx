@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { PERSPECTIVE_PX, type Hazard } from '../game'
+import type { Hazard } from '../game'
 import { HazardSprite } from './HazardSprite'
 import { Starfield } from './Starfield'
 
@@ -14,10 +14,7 @@ export function Cockpit({ hazards, cockpitFx, children }: CockpitProps) {
 
   return (
     <div className={`cockpit${fxClass}`}>
-      <div
-        className="space-scene"
-        style={{ perspective: `${PERSPECTIVE_PX}px` }}
-      >
+      <div className="space-scene">
         <Starfield />
         <div className="depth-field">
           {hazards.map((hazard) => (
@@ -30,29 +27,33 @@ export function Cockpit({ hazards, cockpitFx, children }: CockpitProps) {
         <defs>
           <linearGradient id="frame-metal" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#2a3348" />
-            <stop offset="50%" stopColor="#151b2b" />
-            <stop offset="100%" stopColor="#0b0f18" />
+            <stop offset="55%" stopColor="#121826" />
+            <stop offset="100%" stopColor="#080c14" />
           </linearGradient>
         </defs>
         <path
-          d="M0 0 H100 V100 H0 Z M8 10 H92 L96 62 V78 H4 V62 Z"
+          d="M0 0 H100 V100 H0 Z M9 7 L91 7 L97 68 L3 68 Z"
           fill="url(#frame-metal)"
           fillRule="evenodd"
         />
         <path
-          d="M8 10 H92 L96 62 H4 Z"
+          d="M9 7 L91 7 L97 68 L3 68 Z"
           fill="none"
-          stroke="rgba(90, 220, 255, 0.35)"
-          strokeWidth="0.6"
+          stroke="rgba(110, 231, 255, 0.45)"
+          strokeWidth="0.7"
         />
-        <circle cx="10" cy="14" r="1.1" fill="#6ee7ff" />
-        <circle cx="90" cy="14" r="1.1" fill="#6ee7ff" />
-        <circle cx="7" cy="60" r="1.1" fill="#6ee7ff" />
-        <circle cx="93" cy="60" r="1.1" fill="#6ee7ff" />
+        <circle cx="10" cy="10" r="1.2" fill="#6ee7ff" />
+        <circle cx="90" cy="10" r="1.2" fill="#6ee7ff" />
+        <circle cx="5" cy="66" r="1.2" fill="#6ee7ff" />
+        <circle cx="95" cy="66" r="1.2" fill="#6ee7ff" />
       </svg>
 
-      <div className="cannon cannon--left" aria-hidden="true" />
-      <div className="cannon cannon--right" aria-hidden="true" />
+      <div className="cannon cannon--left" aria-hidden="true">
+        <span className="cannon-barrel" />
+      </div>
+      <div className="cannon cannon--right" aria-hidden="true">
+        <span className="cannon-barrel" />
+      </div>
 
       {children}
     </div>

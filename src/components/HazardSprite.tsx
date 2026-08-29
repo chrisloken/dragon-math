@@ -1,24 +1,26 @@
 import type { CSSProperties } from 'react'
-import { DEPTH_PX, HORIZON_Y, formatFact, type Hazard } from '../game'
+import { formatFact, projectToScreen, type Hazard } from '../game'
 
 interface HazardSpriteProps {
   hazard: Hazard
 }
 
 export function HazardSprite({ hazard }: HazardSpriteProps) {
-  const size = (hazard.kind === 'equation' ? 168 : 92) * hazard.scale
+  const projected = projectToScreen(hazard.x, hazard.y, hazard.z)
+  const size = (hazard.kind === 'equation' ? 210 : 108) * hazard.scale * projected.scale
+  const near = hazard.z < 0.28
   const style = {
-    left: `calc(50% + ${hazard.x}%)`,
-    top: `calc(${HORIZON_Y}% + ${hazard.y}%)`,
+    left: `${projected.x}%`,
+    top: `${projected.y}%`,
     width: size,
     height: size,
-    '--rock-hue': `${hazard.hue}`,
-    transform: `translate(-50%, -50%) translateZ(${(-hazard.z * DEPTH_PX).toFixed(1)}px)`,
+    zIndex: Math.round((1 - hazard.z) * 80),
+    transform: 'translate(-50%, -50%)',
   } as CSSProperties
 
   return (
     <div
-      className={`hazard hazard--${hazard.kind}`}
+      className={`hazard hazard--${hazard.kind}${near ? ' is-near' : ''}`}
       style={style}
       aria-hidden={hazard.kind === 'flavor'}
     >

@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react'
 import type { Burst, LaserBolt } from '../game'
 
 interface LaserFxProps {
@@ -6,29 +5,29 @@ interface LaserFxProps {
   bursts: Burst[]
 }
 
-function beamStyle(bolt: LaserBolt): CSSProperties {
-  const dx = bolt.toX - bolt.fromX
-  const dy = bolt.toY - bolt.fromY
-  const length = Math.hypot(dx, dy)
-  const angle = (Math.atan2(dy, dx) * 180) / Math.PI
-  return {
-    left: `${bolt.fromX}%`,
-    top: `${bolt.fromY}%`,
-    width: `${length}vw`,
-    transform: `rotate(${angle}deg)`,
-  }
-}
-
 export function LaserFx({ lasers, bursts }: LaserFxProps) {
   return (
     <div className="fx-layer" aria-hidden="true">
-      {lasers.map((bolt) => (
-        <span
-          key={bolt.id}
-          className={`laser-beam laser-beam--${bolt.kind}`}
-          style={beamStyle(bolt)}
-        />
-      ))}
+      <svg className="laser-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+        {lasers.map((bolt) => (
+          <g key={bolt.id}>
+            <line
+              x1={bolt.fromX}
+              y1={bolt.fromY}
+              x2={bolt.toX}
+              y2={bolt.toY}
+              className={`laser-line laser-line--${bolt.kind} laser-line--glow`}
+            />
+            <line
+              x1={bolt.fromX}
+              y1={bolt.fromY}
+              x2={bolt.toX}
+              y2={bolt.toY}
+              className={`laser-line laser-line--${bolt.kind}`}
+            />
+          </g>
+        ))}
+      </svg>
       {bursts.map((burst) => (
         <span
           key={burst.id}

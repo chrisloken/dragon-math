@@ -40,8 +40,6 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  transform-style: preserve-3d;
-  perspective-origin: 50% 40%;
   background:
     radial-gradient(ellipse at 50% 38%, var(--space-glow), transparent 55%),
     radial-gradient(ellipse at 50% 100%, #1a0b24 0%, transparent 45%),
@@ -79,14 +77,16 @@
 .depth-field {
   position: absolute;
   inset: 0;
-  transform-style: preserve-3d;
-  perspective-origin: 50% 40%;
 }
 
 .hazard {
   position: absolute;
-  transform-style: preserve-3d;
-  will-change: transform;
+  will-change: left, top, width, height;
+}
+
+.hazard.is-near .hazard-fact {
+  border-color: #ff8a6e;
+  box-shadow: 0 0 22px rgba(255, 90, 80, 0.55);
 }
 
 .hazard-rock {
@@ -130,33 +130,31 @@
 
 .cannon {
   position: absolute;
-  bottom: 17%;
-  width: 86px;
-  height: 54px;
-  background:
-    linear-gradient(180deg, #2c3a52, #10161f);
-  border: 2px solid #4c6788;
-  border-radius: 10px 10px 4px 4px;
-  box-shadow: 0 0 16px rgba(80, 200, 255, 0.2);
+  bottom: 24%;
+  width: 72px;
+  height: 36px;
+  background: linear-gradient(180deg, #3a4d66, #121820);
+  border: 2px solid #5a7a9a;
+  border-radius: 8px;
+  box-shadow: 0 0 16px rgba(80, 200, 255, 0.25);
   z-index: 5;
   pointer-events: none;
 }
 
-.cannon::after {
-  content: '';
+.cannon-barrel {
   position: absolute;
   left: 50%;
-  top: -14px;
-  width: 22px;
-  height: 22px;
+  bottom: 100%;
+  width: 18px;
+  height: 28px;
   transform: translateX(-50%);
-  background: #1c2738;
-  border: 2px solid var(--cyan-dim);
+  background: linear-gradient(180deg, #6ee7ff, #1a2a38);
+  border: 2px solid #7ad4ea;
   border-radius: 4px 4px 0 0;
 }
 
-.cannon--left { left: 14%; }
-.cannon--right { right: 14%; }
+.cannon--left { left: 16%; }
+.cannon--right { right: 16%; }
 
 .fx-layer {
   position: absolute;
@@ -165,28 +163,45 @@
   z-index: 6;
 }
 
-.laser-beam {
+.laser-svg {
   position: absolute;
-  height: 5px;
-  transform-origin: 0 50%;
-  border-radius: 999px;
-  animation: laser-fire 320ms ease-out both;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 
-.laser-beam--hit {
-  background: linear-gradient(90deg, #d8ffe4, var(--laser), transparent);
-  box-shadow: 0 0 10px #7dff9a, 0 0 22px #2dff88;
+.laser-line {
+  fill: none;
+  stroke-linecap: round;
+  animation: laser-fire 700ms ease-out both;
 }
 
-.laser-beam--miss {
-  background: linear-gradient(90deg, #ffe0d6, var(--laser-miss), transparent);
-  box-shadow: 0 0 8px #ff8a6e;
-  opacity: 0.7;
+.laser-line--hit {
+  stroke: #e8ffe9;
+  stroke-width: 1.15;
+}
+
+.laser-line--hit.laser-line--glow {
+  stroke: #39ff8a;
+  stroke-width: 3.2;
+  opacity: 0.55;
+}
+
+.laser-line--miss {
+  stroke: #ffd4c8;
+  stroke-width: 0.9;
+}
+
+.laser-line--miss.laser-line--glow {
+  stroke: #ff8a6e;
+  stroke-width: 2.4;
+  opacity: 0.5;
 }
 
 @keyframes laser-fire {
-  0% { opacity: 0; filter: brightness(2); }
-  20% { opacity: 1; }
+  0% { opacity: 0; }
+  12% { opacity: 1; }
   100% { opacity: 0; }
 }
 

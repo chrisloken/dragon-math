@@ -9,13 +9,14 @@ export const FACT_FREQUENCY_THRESHOLD = 2
 export const FACT_REDUCED_WEIGHT = 0.25
 
 export const EQUATION_QUOTA = 20
-export const BASE_MAX_EQUATIONS = 3
-export const BASE_SPEED = 0.11
-export const BASE_SPAWN_INTERVAL_MS = 1800
-export const SPEED_GROWTH = 1.08
-export const SPAWN_INTERVAL_SHRINK = 0.94
-export const MIN_SPAWN_INTERVAL_MS = 900
+export const BASE_MAX_EQUATIONS = 2
+export const BASE_SPEED = 0.068
+export const BASE_SPAWN_INTERVAL_MS = 2600
+export const SPEED_GROWTH = 1.07
+export const SPAWN_INTERVAL_SHRINK = 0.95
+export const MIN_SPAWN_INTERVAL_MS = 1100
 export const CONCURRENT_PER_SECTOR = 1
+export const FIRST_SPAWN_DELAY_MS = 900
 
 export const FLAVOR_SPAWN_CHANCE = 0.25
 export const MAX_SHIELDS = 3
@@ -27,9 +28,9 @@ export const DEPTH_PX = 1600
 /** Horizon line as a percentage of the viewport height. */
 export const HORIZON_Y = 40
 
-export const LASER_MS = 320
-export const BURST_MS = 420
-export const COCKPIT_FX_MS = 380
+export const LASER_MS = 700
+export const BURST_MS = 520
+export const COCKPIT_FX_MS = 420
 
 export function factKey(a: number, b: number): string {
   return `${a}×${b}`
