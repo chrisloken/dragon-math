@@ -1,182 +1,112 @@
 import { AnswerInput } from './components/AnswerInput'
-import { CrystalSelectModal } from './components/CrystalSelectModal'
-import { CrystalStage } from './components/CrystalStage'
-import { EggToast } from './components/EggToast'
-import { FactsGrid } from './components/FactsGrid'
-import { InventoryBadge } from './components/InventoryBadge'
-import { LootFall } from './components/LootFall'
-import { OrbitingPets } from './components/OrbitingPets'
+import { CheckpointModal } from './components/CheckpointModal'
+import { Cockpit } from './components/Cockpit'
+import { FailModal } from './components/FailModal'
+import { LaserFx } from './components/LaserFx'
 import { PauseOverlay } from './components/PauseOverlay'
-import { PetsRack } from './components/PetsRack'
-import { Playfield } from './components/Playfield'
-import { RainButton } from './components/RainButton'
-import { RoundProgress } from './components/RoundProgress'
-import { RoundSummaryModal } from './components/RoundSummaryModal'
 import { StartScreen } from './components/StartScreen'
-import { TreasurePile } from './components/TreasurePile'
-import { VictoryBanner } from './components/VictoryBanner'
-import { anyHatched, modeLabel, modeSymbol } from './game'
 import { useGame } from './hooks/useGame'
 import './styles/theme.css'
 import './styles/game.css'
 
 function App() {
   const {
-    mode,
-    round,
-    dragons,
-    inventory,
-    spawnedCount,
-    dragonsPerRound,
-    endScreen,
-    pets,
-    factCounts,
-    eggToast,
-    showFactsGrid,
-    setShowFactsGrid,
-    teleportFx,
-    lootDrops,
-    pilePieces,
-    raining,
-    crystalShards,
-    crystalOutcome,
-    gameStarted,
-    userPaused,
+    phase,
+    sector,
+    hazards,
+    shields,
+    score,
+    resolvedEquations,
+    quota,
+    lasers,
+    bursts,
+    cockpitFx,
+    startGame,
+    retrySector,
+    continueSector,
     pauseGame,
     resumeGame,
-    startGame,
-    castRain,
     submitAnswer,
-    onSummaryContinue,
-    onCrystalSelect,
-    onCrystalSkip,
-    onCrystalMiss,
-    onCrystalShardDocked,
-    onCrystalFlourishComplete,
-    onLootDropComplete,
-    dismissEggToast,
   } = useGame()
 
-  const inCrystal = endScreen?.kind === 'crystal'
-  const celebrating = endScreen?.kind === 'victory'
-  const canPause =
-    gameStarted && !userPaused && endScreen === null && !showFactsGrid
-  const inputDisabled =
-    !gameStarted || endScreen !== null || showFactsGrid || userPaused
-  const rainDisabled = inputDisabled
-  const symbol = modeSymbol(mode)
+  const inputDisabled = phase !== 'playing'
+  const canPause = phase === 'playing'
 
   return (
-    <Playfield dragons={dragons} teleportFx={teleportFx} raining={raining} mode={mode}>
-      {!gameStarted && <StartScreen onStart={startGame} />}
-      {gameStarted && (
+    <Cockpit hazards={hazards} cockpitFx={cockpitFx}>
+      <LaserFx lasers={lasers} bursts={bursts} />
+
+      {phase !== 'start' && (
         <>
           <header className="hud-top">
-            <h1 className="brand">Dragon Math Facts</h1>
+            <h1 className="brand">Star Math</h1>
             <div className="hud-top-right">
-              <p className="mode-badge" title={modeLabel(mode)}>
-                {modeLabel(mode)}
-              </p>
-              <button
-                type="button"
-                className="facts-button"
-                onClick={() => setShowFactsGrid(true)}
-              >
-                Facts
-              </button>
               {canPause && (
                 <button type="button" className="pause-button" onClick={pauseGame}>
                   Pause
                 </button>
               )}
-              <p className="round-badge">Round {round}</p>
+              <p className="sector-badge">Sector {sector}</p>
             </div>
           </header>
 
-          <PetsRack pets={pets} mode={mode} raining={raining} />
-
-          <div className="hud-bottom">
-            <InventoryBadge
-              gems={inventory.gems}
-              gold={inventory.gold}
-              specialGems={inventory.specialGems}
-            />
-            <div className={`answer-zone${celebrating ? ' answer-zone--victory' : ''}`}>
-              <OrbitingPets pets={pets} celebrating={celebrating} />
-              <TreasurePile
-                pieces={pilePieces}
-                specialGems={inventory.specialGems}
-                celebrating={celebrating}
-              />
-              {!celebrating && (
-                <div className="answer-row">
-                  <AnswerInput onSubmit={submitAnswer} disabled={inputDisabled} />
-                  <RainButton
-                    gems={inventory.gems}
-                    canCast={anyHatched(pets)}
-                    raining={raining}
-                    onCast={castRain}
-                    disabled={rainDisabled}
+          <div className="dashboard">
+            <div className="dash-panel dash-panel--left">
+              <p className="dash-label">Shields</p>
+              <div className="shield-row" aria-label={`${Math.max(0, shields)} shields`}>
+                {Array.from({ length: 3 }, (_, i) => (
+                  <span
+                    key={i}
+                    className={`shield-pip${i < shields ? ' is-on' : ''}`}
                   />
-                </div>
-              )}
+                ))}
+              </div>
             </div>
-            {!celebrating && (
-              <RoundProgress spawned={spawnedCount} total={dragonsPerRound} />
-            )}
+
+            <div className="dash-panel dash-panel--center">
+              <AnswerInput onSubmit={submitAnswer} disabled={inputDisabled} />
+            </div>
+
+            <div className="dash-panel dash-panel--right">
+              <p className="dash-label">Score</p>
+              <p className="dash-value">{score}</p>
+            </div>
+
+            <div className="checkpoint-track">
+              <p className="dash-label">
+                Checkpoint {Math.min(resolvedEquations, quota)} / {quota}
+              </p>
+              <div
+                className="checkpoint-bar"
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={quota}
+                aria-valuenow={Math.min(resolvedEquations, quota)}
+              >
+                <span
+                  className="checkpoint-fill"
+                  style={{ width: `${Math.min(100, (resolvedEquations / quota) * 100)}%` }}
+                />
+              </div>
+            </div>
           </div>
         </>
       )}
 
-      <LootFall drops={lootDrops} onDropComplete={onLootDropComplete} />
-
-      {eggToast !== null && (
-        <EggToast table={eggToast} symbol={symbol} onDismiss={dismissEggToast} />
+      {phase === 'start' && <StartScreen onStart={startGame} />}
+      {phase === 'paused' && <PauseOverlay onResume={resumeGame} />}
+      {phase === 'checkpoint' && (
+        <CheckpointModal sector={sector} score={score} onContinue={continueSector} />
       )}
-
-      {showFactsGrid && (
-        <FactsGrid
-          mode={mode}
-          factCounts={factCounts}
-          onClose={() => setShowFactsGrid(false)}
+      {phase === 'fail' && (
+        <FailModal
+          sector={sector}
+          score={score}
+          onRetry={retrySector}
+          onRestart={startGame}
         />
       )}
-
-      {userPaused && <PauseOverlay onResume={resumeGame} />}
-
-      {endScreen?.kind === 'summary' && (
-        <RoundSummaryModal
-          round={endScreen.round}
-          stats={endScreen.stats}
-          onContinue={onSummaryContinue}
-        />
-      )}
-
-      {endScreen?.kind === 'crystal-select' && (
-        <CrystalSelectModal
-          mode={mode}
-          options={endScreen.options}
-          pets={pets}
-          onSelect={onCrystalSelect}
-          onSkip={onCrystalSkip}
-        />
-      )}
-
-      {inCrystal && endScreen.kind === 'crystal' && (
-        <CrystalStage
-          mode={mode}
-          table={endScreen.table}
-          shards={crystalShards}
-          outcome={crystalOutcome}
-          onSubmit={submitAnswer}
-          onMiss={onCrystalMiss}
-          onShardDocked={onCrystalShardDocked}
-          onFlourishComplete={onCrystalFlourishComplete}
-        />
-      )}
-
-      {celebrating && <VictoryBanner />}
-    </Playfield>
+    </Cockpit>
   )
 }
 

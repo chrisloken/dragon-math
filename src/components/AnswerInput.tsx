@@ -30,11 +30,9 @@ export function AnswerInput({ onSubmit, disabled }: AnswerInputProps) {
   const handleBlur = (e: FocusEvent<HTMLInputElement>) => {
     if (disabled) return
     const next = e.relatedTarget
-    // Let HUD controls (Rain, Facts, etc.) receive clicks without focus stealing.
     if (next instanceof HTMLElement && next.closest('button, a, [tabindex]')) {
       return
     }
-    // Defer so a mousedown on Rain/Facts can complete before we reclaim focus.
     window.setTimeout(() => {
       if (disabled) return
       const active = document.activeElement
@@ -48,7 +46,7 @@ export function AnswerInput({ onSubmit, disabled }: AnswerInputProps) {
   return (
     <div className="answer-input-wrap">
       <label className="answer-label" htmlFor="answer">
-        Type the answer
+        Fire
       </label>
       <input
         id="answer"

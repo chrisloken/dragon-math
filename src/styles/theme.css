@@ -1,18 +1,20 @@
 :root {
-  --sky-top: #1a3a5c;
-  --sky-mid: #3d7ea6;
-  --sky-low: #87c4d9;
-  --hill: #2f6b4f;
-  --ground: #3d5c2e;
-  --ground-dark: #2a4020;
-  --ink: #1a1a1a;
-  --paper: #fff8e7;
-  --accent: #e85d04;
-  --gem: #5eead4;
-  --gold: #f4c430;
-  --food: #c47a3a;
-  --shadow: rgba(10, 20, 30, 0.35);
-  --font-display: 'Lilita One', 'Trebuchet MS', sans-serif;
+  --space-deep: #050814;
+  --space-mid: #0b1230;
+  --space-glow: #14245a;
+  --cyan: #6ee7ff;
+  --cyan-dim: #2a8aa3;
+  --magenta: #ff5dc8;
+  --amber: #ffb347;
+  --laser: #7dff9a;
+  --laser-miss: #ff8a6e;
+  --panel: #101827;
+  --panel-edge: #2a3a58;
+  --ink: #e8f4ff;
+  --muted: #9bb0c9;
+  --danger: #ff5d6c;
+  --shadow: rgba(0, 8, 20, 0.55);
+  --font-display: 'Orbitron', 'Trebuchet MS', sans-serif;
   --font-body: 'Nunito', 'Trebuchet MS', sans-serif;
 }
 
@@ -34,6 +36,11 @@ body,
 body {
   font-family: var(--font-body);
   color: var(--ink);
-  background: var(--sky-mid);
+  background: var(--space-deep);
   -webkit-font-smoothing: antialiased;
+}
+
+button,
+input {
+  font: inherit;
 }
