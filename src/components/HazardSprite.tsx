@@ -20,7 +20,7 @@ export function HazardSprite({ hazard }: HazardSpriteProps) {
 
   return (
     <div
-      className={`hazard hazard--${hazard.kind}${near ? ' is-near' : ''}`}
+      className={`hazard hazard--${hazard.kind}${near ? ' is-near' : ''}${hazard.dying ? ' is-dying' : ''}`}
       style={style}
       aria-hidden={hazard.kind === 'flavor'}
     >

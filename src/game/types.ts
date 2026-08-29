@@ -22,6 +22,8 @@ export interface Hazard {
   factA?: number
   factB?: number
   answer?: number
+  /** Set when a laser is in flight; no longer collides. */
+  dying?: boolean
 }
 
 export interface SectorConfig {

@@ -308,6 +308,12 @@ export function useGame() {
 
       hazardsRef.current = remaining
       setHazards(remaining)
+      const hitIds = new Set(hits.map((h) => h.id))
+      window.setTimeout(() => {
+        const cleared = hazardsRef.current.filter((h) => !hitIds.has(h.id))
+        hazardsRef.current = cleared
+        setHazards(cleared)
+      }, 480)
 
       const bolts: LaserBolt[] = []
       const nextBursts: Burst[] = []

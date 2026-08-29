@@ -79,6 +79,10 @@ export function advanceHazards(hazards: Hazard[], dt: number): AdvanceResult {
   const impacts: Hazard[] = []
 
   for (const hazard of hazards) {
+    if (hazard.dying) {
+      next.push(hazard)
+      continue
+    }
     const z = hazard.z - hazard.speed * dt
     if (z > 0) {
       next.push({ ...hazard, z })
@@ -97,18 +101,18 @@ export function matchAnswer(
   answer: number,
 ): { remaining: Hazard[]; hits: Hazard[] } {
   const hits = hazards.filter(
-    (h) => h.kind === 'equation' && h.answer === answer,
+    (h) => h.kind === 'equation' && !h.dying && h.answer === answer,
   )
   if (hits.length === 0) {
     return { remaining: hazards, hits: [] }
   }
   const ids = new Set(hits.map((h) => h.id))
   return {
-    remaining: hazards.filter((h) => !ids.has(h.id)),
+    remaining: hazards.map((h) => (ids.has(h.id) ? { ...h, dying: true } : h)),
     hits,
   }
 }
 
 export function equationCount(hazards: Hazard[]): number {
-  return hazards.filter((h) => h.kind === 'equation').length
+  return hazards.filter((h) => h.kind === 'equation' && !h.dying).length
 }

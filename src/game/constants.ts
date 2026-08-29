@@ -9,9 +9,9 @@ export const FACT_FREQUENCY_THRESHOLD = 2
 export const FACT_REDUCED_WEIGHT = 0.25
 
 export const EQUATION_QUOTA = 20
-export const BASE_MAX_EQUATIONS = 2
-export const BASE_SPEED = 0.068
-export const BASE_SPAWN_INTERVAL_MS = 2600
+export const BASE_MAX_EQUATIONS = 1
+export const BASE_SPEED = 0.05
+export const BASE_SPAWN_INTERVAL_MS = 2400
 export const SPEED_GROWTH = 1.07
 export const SPAWN_INTERVAL_SHRINK = 0.95
 export const MIN_SPAWN_INTERVAL_MS = 1100
