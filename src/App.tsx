@@ -3,6 +3,7 @@ import { CrystalSelectModal } from './components/CrystalSelectModal'
 import { CrystalStage } from './components/CrystalStage'
 import { EggToast } from './components/EggToast'
 import { FactsGrid } from './components/FactsGrid'
+import { FoodBuyButton } from './components/FoodBuyButton'
 import { InventoryBadge } from './components/InventoryBadge'
 import { LootFall } from './components/LootFall'
 import { OrbitingPets } from './components/OrbitingPets'
@@ -46,6 +47,7 @@ function App() {
     resumeGame,
     startGame,
     castRain,
+    buyFood,
     submitAnswer,
     onSummaryContinue,
     onCrystalSelect,
@@ -111,13 +113,30 @@ function App() {
               {!celebrating && (
                 <div className="answer-row">
                   <AnswerInput onSubmit={submitAnswer} disabled={inputDisabled} />
-                  <RainButton
-                    gems={inventory.gems}
-                    canCast={anyHatched(pets)}
-                    raining={raining}
-                    onCast={castRain}
-                    disabled={rainDisabled}
-                  />
+                  <div className="spell-buttons">
+                    <FoodBuyButton
+                      gold={inventory.gold}
+                      canBuy={anyHatched(pets)}
+                      onBuy={buyFood}
+                      disabled={rainDisabled}
+                    />
+                    <RainButton
+                      currency="gem"
+                      balance={inventory.gems}
+                      canCast={anyHatched(pets)}
+                      raining={raining}
+                      onCast={() => castRain('gem')}
+                      disabled={rainDisabled}
+                    />
+                    <RainButton
+                      currency="gold"
+                      balance={inventory.gold}
+                      canCast={anyHatched(pets)}
+                      raining={raining}
+                      onCast={() => castRain('gold')}
+                      disabled={rainDisabled}
+                    />
+                  </div>
                 </div>
               )}
             </div>

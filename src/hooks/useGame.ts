@@ -25,10 +25,13 @@ import {
   CRYSTAL_RESULT_PAUSE_MS,
   CRYSTAL_MELD_VFX_MS,
   LOOT_FALL_MAX_PIECES,
+  FOOD_GOLD_AMOUNT,
+  FOOD_GOLD_COST,
   RAIN_DURATION_MS,
   RAIN_FOOD_AMOUNT,
   RAIN_FOOD_DELAY_MS,
   RAIN_GEM_COST,
+  RAIN_GOLD_COST,
   TREASURE_TO_HATCH,
   type CrystalShard,
   type Dragon,
@@ -738,46 +741,77 @@ export function useGame() {
     setPaused(false)
   }, [])
 
-  const castRain = useCallback(() => {
-    if (rainingRef.current) return false
-    if (inventoryRef.current.gems < RAIN_GEM_COST) return false
-    if (!anyHatched(petsRef.current)) return false
-
-    rainingRef.current = true
-    setRaining(true)
-    setInventory((prev) => ({ ...prev, gems: prev.gems - RAIN_GEM_COST }))
+  const removePileCurrency = useCallback((kind: 'gem' | 'gold', amount: number) => {
     setPilePieces((prev) => {
-      let remaining = RAIN_GEM_COST
+      let remaining = amount
       const next = [...prev]
       for (let i = next.length - 1; i >= 0 && remaining > 0; i--) {
-        if (next[i]!.kind === 'gem') {
+        if (next[i]!.kind === kind) {
           next.splice(i, 1)
           remaining -= 1
         }
       }
       return next
     })
+  }, [])
 
-    const foodTimer = window.setTimeout(() => {
-      setPets((prev) => {
-        const next = distributeFood(prev, RAIN_FOOD_AMOUNT)
-        petsRef.current = next
-        queueMicrotask(() => {
-          tryEnterVictory(next, inventoryRef.current.specialGems)
+  const castRain = useCallback(
+    (currency: 'gem' | 'gold' = 'gem') => {
+      if (rainingRef.current) return false
+      if (!anyHatched(petsRef.current)) return false
+
+      const cost = currency === 'gem' ? RAIN_GEM_COST : RAIN_GOLD_COST
+      if (currency === 'gem' && inventoryRef.current.gems < cost) return false
+      if (currency === 'gold' && inventoryRef.current.gold < cost) return false
+
+      rainingRef.current = true
+      setRaining(true)
+      setInventory((prev) =>
+        currency === 'gem'
+          ? { ...prev, gems: prev.gems - cost }
+          : { ...prev, gold: prev.gold - cost },
+      )
+      removePileCurrency(currency, cost)
+
+      const foodTimer = window.setTimeout(() => {
+        setPets((prev) => {
+          const next = distributeFood(prev, RAIN_FOOD_AMOUNT)
+          petsRef.current = next
+          queueMicrotask(() => {
+            tryEnterVictory(next, inventoryRef.current.specialGems)
+          })
+          return next
         })
-        return next
+      }, RAIN_FOOD_DELAY_MS)
+
+      const clearTimer = window.setTimeout(() => {
+        rainingRef.current = false
+        setRaining(false)
+        rainTimersRef.current = []
+      }, RAIN_DURATION_MS)
+
+      rainTimersRef.current = [foodTimer, clearTimer]
+      return true
+    },
+    [removePileCurrency, tryEnterVictory],
+  )
+
+  const buyFood = useCallback(() => {
+    if (!anyHatched(petsRef.current)) return false
+    if (inventoryRef.current.gold < FOOD_GOLD_COST) return false
+
+    setInventory((prev) => ({ ...prev, gold: prev.gold - FOOD_GOLD_COST }))
+    removePileCurrency('gold', FOOD_GOLD_COST)
+    setPets((prev) => {
+      const next = distributeFood(prev, FOOD_GOLD_AMOUNT)
+      petsRef.current = next
+      queueMicrotask(() => {
+        tryEnterVictory(next, inventoryRef.current.specialGems)
       })
-    }, RAIN_FOOD_DELAY_MS)
-
-    const clearTimer = window.setTimeout(() => {
-      rainingRef.current = false
-      setRaining(false)
-      rainTimersRef.current = []
-    }, RAIN_DURATION_MS)
-
-    rainTimersRef.current = [foodTimer, clearTimer]
+      return next
+    })
     return true
-  }, [tryEnterVictory])
+  }, [removePileCurrency, tryEnterVictory])
 
   return {
     mode,
@@ -804,6 +838,7 @@ export function useGame() {
     resumeGame,
     startGame,
     castRain,
+    buyFood,
     submitAnswer,
     onSummaryContinue,
     onCrystalSelect,

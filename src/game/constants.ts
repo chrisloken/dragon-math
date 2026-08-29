@@ -36,8 +36,8 @@ export const BASE_SPAWN_INTERVAL_MS = 1800
 
 /** Extra concurrent dragons per round beyond round 1. */
 export const CONCURRENT_DRAGONS_PER_ROUND = 1
-/** Mild speed ramp — was 1.12 (12%/round); keep difficulty gentle. */
-export const SPEED_GROWTH = 1.05
+/** Mild speed ramp after all eggs — stacked easing (≈4.05%/round). */
+export const SPEED_GROWTH = 1.0405
 export const SPAWN_INTERVAL_SHRINK = 0.96
 export const MIN_SPAWN_INTERVAL_MS = 900
 
@@ -51,16 +51,22 @@ export function foodToNextLevel(level: number): number {
 
 /** Gem cost and food yield for the rain spell. */
 export const RAIN_GEM_COST = 20
+/** Gold cost for an alternate rain cast. */
+export const RAIN_GOLD_COST = 40
 export const RAIN_FOOD_AMOUNT = 8
 /** Total rain VFX duration before food is applied and FX clears. */
 export const RAIN_DURATION_MS = 2800
 /** Delay before food is delivered (after clouds + rain channel). */
 export const RAIN_FOOD_DELAY_MS = 1800
 
+/** Buy food with gold (instant, no rain VFX). */
+export const FOOD_GOLD_COST = 10
+export const FOOD_GOLD_AMOUNT = 5
+
 /** Pet must reach this level to unlock crystal challenges between rounds. */
 export const CRYSTAL_MIN_LEVEL = 3
 /** How long each shard takes to travel from the edge to the center. */
-export const CRYSTAL_SHARD_DURATION_MS = 20700
+export const CRYSTAL_SHARD_DURATION_MS = 29808
 /** Brief pause after a failed crystal stage before leaving. */
 export const CRYSTAL_RESULT_PAUSE_MS = 1600
 /** How long the rain-like meld channel VFX plays on a correct answer. */
